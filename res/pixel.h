@@ -1,0 +1,1 @@
+#define pixel 0

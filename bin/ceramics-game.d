@@ -57,7 +57,16 @@ ceramics-game.o: /home/zachg/CodeSync/ceramic-game/src/ceramics-game.c \
  /opt/devkitpro/libogc/include/wiiuse/wpad.h \
  /opt/devkitpro/libogc/include/wiiuse/wiiuse.h \
  /opt/devkitpro/libogc/include/bte/bte.h \
- /opt/devkitpro/libogc/include/bte/bd_addr.h
+ /opt/devkitpro/libogc/include/bte/bd_addr.h \
+ /home/zachg/CodeSync/ceramic-game/src/model.h \
+ /home/zachg/CodeSync/ceramic-game/src/model_list.h \
+ /home/zachg/CodeSync/ceramic-game/src/input.h \
+ /home/zachg/CodeSync/ceramic-game/src/entity.h \
+ /home/zachg/CodeSync/ceramic-game/src/sprite.h \
+ /opt/devkitpro/libogc/include/ogc/tpl.h \
+ /home/zachg/CodeSync/ceramic-game/src/utils.h \
+ /home/zachg/CodeSync/ceramic-game/bin/textures.h \
+ /home/zachg/CodeSync/ceramic-game/src/lighting.h
 /opt/devkitpro/libogc/include/ogcsys.h:
 /opt/devkitpro/libogc/include/gccore.h:
 /opt/devkitpro/libogc/include/ogc/dsp.h:
@@ -117,3 +126,12 @@ ceramics-game.o: /home/zachg/CodeSync/ceramic-game/src/ceramics-game.c \
 /opt/devkitpro/libogc/include/wiiuse/wiiuse.h:
 /opt/devkitpro/libogc/include/bte/bte.h:
 /opt/devkitpro/libogc/include/bte/bd_addr.h:
+/home/zachg/CodeSync/ceramic-game/src/model.h:
+/home/zachg/CodeSync/ceramic-game/src/model_list.h:
+/home/zachg/CodeSync/ceramic-game/src/input.h:
+/home/zachg/CodeSync/ceramic-game/src/entity.h:
+/home/zachg/CodeSync/ceramic-game/src/sprite.h:
+/opt/devkitpro/libogc/include/ogc/tpl.h:
+/home/zachg/CodeSync/ceramic-game/src/utils.h:
+/home/zachg/CodeSync/ceramic-game/bin/textures.h:
+/home/zachg/CodeSync/ceramic-game/src/lighting.h:

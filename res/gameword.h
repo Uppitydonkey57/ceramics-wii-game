@@ -1,0 +1,1 @@
+#define gameword 0
