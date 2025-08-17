@@ -24,4 +24,5 @@ struct Color {
 } typedef Color;
 Vector2 new_vector2(float x, float y);
 bool is_colliding(Vector point1, Vector scale1, Vector point2, Vector scale2);
+f32 lerp(f32 a, f32 b, f32 t);
 #endif

@@ -30,6 +30,10 @@ struct Model *generate_model(f32 *vertices, u16 vertices_size, f32 *texture_coor
 	for (int i = 0; i < texture_coords_size; i++) {
 		model->texture_coords->data[i] = texture_coords[i];
 	}
+	model->colors = malloc(vertices_size/3*4*sizeof(u8));
+	for (s32 i = 0; i < vertices_size/3*4; i++) {
+		model->colors[i] = 255;
+	}
 	//model->vertices->indices = malloc(sizeof(s16) * vertices_size);
 	//memcpy(indices, model->vertices->indices, vertices_size/3*4);
 	return model;
@@ -54,7 +58,8 @@ void free_model(struct Model *model) {
 void render_model(const struct Model *model) {
 	for (u16 i = 0; i < (model->vertices->size)/3; i++) {
 		GX_Position3f32(model->vertices->data[i*3], model->vertices->data[(i*3)+1], model->vertices->data[(i*3)+2]);
-		GX_Color4u8(255,255,255,255);
+		GX_Color4u8(model->colors[i*4], model->colors[(i*4)+1], model->colors[(i*4)+2], model->colors[(i*4)+3]);
+		//GX_Color4u8(255, 255, 255, 255);
 		GX_TexCoord2f32(model->texture_coords->data[i*2], model->texture_coords->data[(i*2)+1]);
 	}
 }
@@ -73,7 +78,8 @@ void set_model_format(Mtx44 projection_mtx) {
 	GX_SetTevOrder(GX_TEVSTAGE0, GX_TEXCOORDNULL, GX_TEXMAP_NULL, GX_COLOR0A0); 
 	GX_SetTevOp(GX_TEVSTAGE0, GX_PASSCLR);
 	GX_SetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
-	GX_SetTevOp(GX_TEVSTAGE0, GX_REPLACE);
+	//GX_SetTevOp(GX_TEVSTAGE0, GX_PASSCLR);
+	GX_SetTevOp(GX_TEVSTAGE0, GX_MODULATE);
 	GX_SetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
 	GX_SetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
 	GX_SetAlphaUpdate(GX_TRUE);
