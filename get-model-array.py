@@ -78,4 +78,4 @@ print("\nlazy method\n")
 for i in range(len(lazy_int_vertices)):
     lazy_int_vertices[i] = str(int(lazy_int_vertices[i]))
 print(build_array_string(model_name + "_vertices", lazy_int_vertices, False), "\n")
-print(build_array_string(model_name + "_texture_coords", lazy_tex, True, "f32"), "\n")
+#print(build_array_string(model_name + "_texture_coords", lazy_tex, True, "f32"), "\n")
