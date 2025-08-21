@@ -3,4 +3,5 @@
 <filepath="pixel.png" id="pixel" colfmt=6 />
 <filepath="grassblock.png" id="grassblock" colfmt=6 />
 <filepath="palette.png" id="palette" colfmt=6 />
+<filepath="timebarcolor.png" id="time_bar_color" colfmt=6 />
 

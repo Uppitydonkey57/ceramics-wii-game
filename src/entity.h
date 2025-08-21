@@ -1,4 +1,4 @@
-#ifndef ENITY
+#ifndef ENTITY
 #define ENTITY
 #define ENTITY_SIZE 200
 #include <malloc.h>

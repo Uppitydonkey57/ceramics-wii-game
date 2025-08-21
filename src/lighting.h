@@ -1,9 +1,12 @@
 #ifndef LIGHTING
 #define LIGHTING
 #include <malloc.h>
+#include <gccore.h>
 #include <ogcsys.h>
 #include <gccore.h>
 #include "utils.h"
+#include "entity.h"
+void light_model(struct Entity *entity);
 struct Light {
 	Vector light_pos;
 	Color color;

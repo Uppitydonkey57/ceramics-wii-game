@@ -27,8 +27,8 @@ void update_input() {
 }
 
 void update_controller(struct WiiInput *controller) {
-	u16 buttons = WPAD_ButtonsDown(controller->cont_num);
-	u16 buttonsUp = WPAD_ButtonsUp(controller->cont_num);
+	u16 buttons		= WPAD_ButtonsDown(controller->cont_num);
+	u16 buttonsUp	= WPAD_ButtonsUp(controller->cont_num);
 	if (buttons & WPAD_BUTTON_UP) {
 		controller->up = 1;
 	}
@@ -59,6 +59,31 @@ void update_controller(struct WiiInput *controller) {
 	if (buttonsUp & WPAD_BUTTON_HOME) {
 		controller->home = false;
 	}
+	if (buttons & WIIMOTE_BUTTON_A) {
+		controller->a = true;
+	}
+	if (buttonsUp & WIIMOTE_BUTTON_A) {
+		controller->a = false;
+	}
+	if (buttons & WIIMOTE_BUTTON_B) {
+		controller->a = true;
+	}
+	if (buttonsUp & WIIMOTE_BUTTON_B) {
+		controller->b = false;
+	}
+	if (buttons & WIIMOTE_BUTTON_PLUS) {
+		controller->plus = true;
+	}
+	if (buttonsUp & WIIMOTE_BUTTON_PLUS) {
+		controller->plus = false;
+	}
+	if (buttons & WIIMOTE_BUTTON_MINUS) {
+		controller->minus = true;
+	}
+	if (buttonsUp & WIIMOTE_BUTTON_MINUS) {
+		controller->minus = false;
+	}
+
 	ir_t ir;
 	WPAD_Data(0);
 	WPAD_IR(controller->cont_num, &ir);
@@ -69,5 +94,4 @@ void update_controller(struct WiiInput *controller) {
 	controller->accel_x = accel_vec.x;
 	controller->accel_y = accel_vec.y;
 	controller->accel_z = accel_vec.z;
-
 }

@@ -3,3 +3,4 @@
 #define pixel 2
 #define grassblock 3
 #define palette 4
+#define time_bar_color 5

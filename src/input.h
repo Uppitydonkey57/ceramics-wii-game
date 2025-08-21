@@ -1,6 +1,7 @@
 #ifndef INPUT
 #include <ogcsys.h>
 #include <wiiuse/wpad.h>
+#include <wiiuse/wiiuse.h>
 #define INPUT
 struct WiiInput {
 	u8 cont_num;
@@ -13,6 +14,8 @@ struct WiiInput {
 	bool down;
 	bool left;
 	bool right;
+	bool plus;
+	bool minus;
 	int ir_screen_x;
 	int ir_screen_y;
 	f32 accel_x;

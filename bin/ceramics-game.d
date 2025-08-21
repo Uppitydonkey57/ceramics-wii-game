@@ -66,7 +66,9 @@ ceramics-game.o: /home/zachg/CodeSync/ceramic-game/src/ceramics-game.c \
  /opt/devkitpro/libogc/include/ogc/tpl.h \
  /home/zachg/CodeSync/ceramic-game/src/utils.h \
  /home/zachg/CodeSync/ceramic-game/bin/textures.h \
- /home/zachg/CodeSync/ceramic-game/src/lighting.h
+ /home/zachg/CodeSync/ceramic-game/src/lighting.h \
+ /home/zachg/CodeSync/ceramic-game/src/reference-model.h \
+ /home/zachg/CodeSync/ceramic-game/src/clay.h
 /opt/devkitpro/libogc/include/ogcsys.h:
 /opt/devkitpro/libogc/include/gccore.h:
 /opt/devkitpro/libogc/include/ogc/dsp.h:
@@ -135,3 +137,5 @@ ceramics-game.o: /home/zachg/CodeSync/ceramic-game/src/ceramics-game.c \
 /home/zachg/CodeSync/ceramic-game/src/utils.h:
 /home/zachg/CodeSync/ceramic-game/bin/textures.h:
 /home/zachg/CodeSync/ceramic-game/src/lighting.h:
+/home/zachg/CodeSync/ceramic-game/src/reference-model.h:
+/home/zachg/CodeSync/ceramic-game/src/clay.h:

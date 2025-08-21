@@ -14,6 +14,8 @@
 #include "textures.h"
 #include "utils.h"
 #include "lighting.h"
+#include "reference-model.h"
+#include "clay.h"
 
 static void *xfb;
 float hi;
@@ -72,22 +74,11 @@ void Initialise(void *fifoBuffer) {
 	GX_CopyDisp(xfb,GX_TRUE);
 	GX_SetDispCopyGamma(GX_GM_1_0);
 }
-#define WHEEL_SPEED_MAX 100
-inline void apply_lighting(u8 *color_array, int i, u8 light_level) {
-	color_array[i*12] = light_level;
-	color_array[i*12+1] = light_level;
-	color_array[i*12+2] = light_level;
-	color_array[i*12+4] = light_level;
-	color_array[i*12+5] = light_level;
-	color_array[i*12+6] = light_level;
-	color_array[i*12+8] = light_level;
-	color_array[i*12+9] = light_level;
-	color_array[i*12+10] = light_level;
-}
 int main() {
 
 	f32 wheel1_speed = 0;
-	const f32 max_time = 1000;
+	f32 wheel2_speed = 0;
+	const f32 max_time = 400;
 	f32 time = max_time;
 	Mtx	view;
 	Mtx	modelmtx;//, modelView;
@@ -103,7 +94,6 @@ int main() {
 	guVector look	= {0.0F, -0.2F, -1.0F};
 	//guVector look	= {0.0F, -0.0F, -1.0F};
 	//guVector light_dir = {1,1,1};
-	guVector light_dir = {1,1,0};
 
 	guPerspective(projection, 60, (CONF_GetAspectRatio() == CONF_ASPECT_16_9) ? 16.0F/9.0F : 4.0F/3.0F, 10.0F,	4000.0F);
 	guOrtho(orthographic,0,479,0,639,0,300);
@@ -120,7 +110,7 @@ int main() {
 	struct Model *wheel_model = generate_model(wheel_model_vertices, 16128, wheel_model_texture_coords, 10752);
 	struct Model *floor_model = generate_model(floor_model_vertices, 108, floor_model_texture_coords, 72);
 	struct Model *clay_model = generate_model(clay3_model_vertices, 64512, clay3_model_texture_coords, 43008);
-	struct Model *clay_model_simple = generate_model(clay2_model_vertices, 16128, clay2_model_texture_coords, 10752);
+	//struct Model *clay_model_simple = generate_model(clay2_model_vertices, 16128, clay2_model_texture_coords, 10752);
 	struct Model *drop_shadow_model = generate_model(drop_shadow_model_vertices, 4032, drop_shadow_model_texture_coords, 2688);
 	struct Entity *floor = generate_entity(floor_model, PASS_BY_REFERENCE, palette_tex, PASS_BY_REFERENCE, new_vector(0,-2000,600),new_vector(300,10,300),new_vector(0,0,0));
 	struct Entity *hand1 = generate_entity(hand_model, PASS_BY_REFERENCE, palette_tex, PASS_BY_REFERENCE, new_vector(0,0,-650),new_vector(0.3,0.3,0.3),new_vector(0,0,0));
@@ -128,82 +118,31 @@ int main() {
 	struct Entity *wheel1 = generate_entity(wheel_model, PASS_BY_REFERENCE, palette_tex, PASS_BY_REFERENCE, new_vector(-300,-400,-800),new_vector(4,4,4),new_vector(0,0,0));
 	struct Entity *wheel2 = generate_entity(wheel_model, PASS_BY_REFERENCE, palette_tex, PASS_BY_REFERENCE, new_vector(300,-400,-800),new_vector(4,4,4),new_vector(0,0,0));
 	struct Entity *drop_shadow1 = generate_entity(drop_shadow_model, PASS_BY_REFERENCE, palette_tex, PASS_BY_REFERENCE, new_vector(-330,-330,-800),new_vector(0.9,0.9,0.9),new_vector(0,0,0));
+	struct Entity *drop_shadow2 = generate_entity(drop_shadow_model, PASS_BY_REFERENCE, palette_tex, PASS_BY_REFERENCE, new_vector(-330,-330,-800),new_vector(0.9,0.9,0.9),new_vector(0,0,0));
 	struct Entity *clay1 = generate_entity(clay_model, PASS_BY_COPY, palette_tex, PASS_BY_REFERENCE, new_vector(-300,-250,-650),new_vector(1,1,1),new_vector(0,0,0));
 	struct Entity *clay2 = generate_entity(clay_model, PASS_BY_COPY, palette_tex, PASS_BY_REFERENCE, new_vector(300,-250,-650),new_vector(1,1,1),new_vector(0,0,0));
-	add_entity(entities, &entity_count, weird_mesh);
-	struct Sprite *time_bar = generate_sprite(pixel_tex, PASS_BY_REFERENCE, new_vector2(319,20), new_vector2(10,10), 0);
+	free_model(clay_model);
+	struct Model *pot_model = generate_reference_model();
+	struct Entity *reference_pot = generate_entity(pot_model, PASS_BY_REFERENCE, palette_tex, PASS_BY_REFERENCE, new_vector(0,-200,-450),new_vector(10,10,10),new_vector(0,0,0));
+	add_entity(entities, &entity_count, weird_mesh); 
+	struct Texture *time_bar_tex = generate_texture(time_bar_color);
+	struct Sprite *time_bar = generate_sprite(time_bar_tex, PASS_BY_REFERENCE, new_vector2(319,20), new_vector2(10,10), 0);
 	//struct Sprite *square2 = generate_sprite(test_tex, PASS_BY_REFERENCE, new_vector2(500,400), new_vector2(170,100), 0);
-	u8 light_wait_frames = 1;
-	u8 light_wait = 0;
 
 	//guMtxIdentity(modelmtx);
 	guLookAt(view, &camera,	&up, &look); 
 	//Vector previous_hand1_pos = {0,0,0};
-	guVector left_vec;
-	guVector forward_vec;
-	guVector normal_vec;
 	f32 end_timer = 0;
 	while (1) {
-		if (controller1.home) {
-			exit(0);
-		}
 
-		light_wait++;
-		if (light_wait == light_wait_frames) {
-			light_wait = 0;
-			for (int i = 0; i < (clay1->model->vertices->size)/9; i++) {
-				Mtx point_matrix;
-				get_transformed_mtx(point_matrix, clay1);
-				guVector point1 = {clay1->model->vertices->data[i*9], clay1->model->vertices->data[i*9+1], clay1->model->vertices->data[i*9+2]};
-				guVector point2 = {clay1->model->vertices->data[i*9+3], clay1->model->vertices->data[i*9+4], clay1->model->vertices->data[i*9+5]};
-				guVector point3 = {clay1->model->vertices->data[i*9+6], clay1->model->vertices->data[i*9+7], clay1->model->vertices->data[i*9+8]};
-				guVecMultiply(point_matrix, &point1, &point1);
-				guVecMultiply(point_matrix, &point2, &point2);
-				guVecMultiply(point_matrix, &point3, &point3);
-				//guVecMultiply(point_matrix, &point1, &point1);
-				//guVecMultiply(point_matrix, &point2, &point2);
-				//guVecMultiply(point_matrix, &point3, &point3);
-				guVecSub(&point2, &point1, &left_vec);
-				guVecSub(&point3, &point1, &forward_vec);
-				guVecCross(&left_vec, &forward_vec, &normal_vec);
-				guVecNormalize(&light_dir);
-				guVecNormalize(&normal_vec);
-				f32 light_magnitude = 1+guVecDotProduct(&light_dir, &normal_vec);
-
-				#define CELLSHADING
-#ifdef CELLSHADING
-				apply_lighting(clay1->model->colors, i, 255);
-				if (light_magnitude < 1.9) {
-					apply_lighting(clay1->model->colors, i, 230);
-				}
-				if (light_magnitude < 1.8) {
-					apply_lighting(clay1->model->colors, i, 200);
-				}
-				if (light_magnitude < 1.5) {
-					apply_lighting(clay1->model->colors, i, 150);
-				}
-				if (light_magnitude < 1) {
-					apply_lighting(clay1->model->colors, i, 100);
-				}
-				if (light_magnitude < 0.6) {
-					apply_lighting(clay1->model->colors, i, 50);
-				}
-#else
-				clay1->model->colors[i*12] = light_magnitude*100 + 250;
-				clay1->model->colors[i*12+1] = light_magnitude*100 + 250;
-				clay1->model->colors[i*12+2] = light_magnitude*100 + 250;
-				clay1->model->colors[i*12+4] = light_magnitude*100 + 250;
-				clay1->model->colors[i*12+5] = light_magnitude*100 + 250;
-				clay1->model->colors[i*12+6] = light_magnitude*100 + 250;
-				clay1->model->colors[i*12+8] = light_magnitude*100 + 250;
-				clay1->model->colors[i*12+9] = light_magnitude*100 + 250;
-				clay1->model->colors[i*12+10] = light_magnitude*100 + 250;
-#endif
-			}
-		}
+		light_model(clay1);
+		light_model(clay2);
+		light_model(reference_pot);
 
 		if (time > 0) {
 			time--;
+			mold_clay(clay1, hand1, wheel1_speed, controller1.a);
+			mold_clay(clay2, hand2, wheel2_speed, controller2.a);
 			update_input();
 			hand1->position.x = ((controller1.ir_screen_x*2)-800);
 
@@ -232,7 +171,18 @@ int main() {
 					wheel1_speed = 0;
 				}
 			}
-			hand2->rotation.y = 40;
+			if (controller2.up) {
+				wheel2_speed++;
+				if (wheel2_speed+1 > WHEEL_SPEED_MAX) {
+					wheel2_speed = WHEEL_SPEED_MAX;
+				}
+			}
+			if (controller2.down) {
+				wheel2_speed--;
+				if (wheel2_speed-1 < 0) {
+					wheel2_speed = 0;
+				}
+			}
 			wheel1->rotation.y -= wheel1_speed;
 			clay1->rotation.y -= wheel1_speed;
 			drop_shadow1->position.x = hand1->position.x;
@@ -242,57 +192,21 @@ int main() {
 			} else {
 				drop_shadow1->position.y = -330;
 			}
-			if (is_colliding(hand1->position, new_vector(10,10,10), clay1->position, new_vector(90,90,90)) == true) {
-				//hand1->position.x = -500;
-			}
 
-
-			guVector point_delta={1,1,1};
-			guVector up_vector={0,1,0};
-			Mtx point_matrix;
-			get_transformed_mtx(point_matrix, clay1);
-			Mtx inv_point_matrix;
-			guMtxInverse(point_matrix, inv_point_matrix);
-			//guVector clay_obj_pos = {clay1->position.x, clay1->position.y, clay1->position.z};
-			//guVector hand_pos = {hand1->position.x, hand1->position.y, hand1->position.z};
-
-			f32 hand_size = 30;
-			for (int i = 0; i < (clay1->model->vertices->size)/3; i++) {
-				Vector hand_pos = new_vector(hand1->position.x - (hand_size/2), hand1->position.y - (hand_size/2), hand1->position.z - (hand_size/2));
-				guVector clay_coord = {clay1->model->vertices->data[i*3], clay1->model->vertices->data[i*3+1], clay1->model->vertices->data[i*3+2]};
-				guVecMultiply(point_matrix, &clay_coord, &clay_coord);
-				if (is_colliding(hand_pos, new_vector(hand_size,hand_size,hand_size), new_vector(clay_coord.x, clay_coord.y, clay_coord.z), new_vector(20,20,20))) {
-					point_delta = clay_coord;
-					//guVecSub(&point_delta, &hand_pos, )
-					//guVecSub(&point_delta, &clay_obj_pos, &point_delta);
-					//guVecNormalize(&point_delta);
-					/*if (sqrt(pow(clay_coord.x,2) + pow(clay_coord.y,2) + pow(clay_coord.z,2)) < sqrt(pow(hand1->position.x,2) + pow(hand1->position.y,2) + pow(hand1->position.z,2))) {
-						point_delta.x *= -1;
-						point_delta.y *= -1;
-						point_delta.z *= -1;
-					} */
-
-					guVecAdd(&point_delta, &up_vector, &point_delta);
-					guVecMultiply(inv_point_matrix, &point_delta, &point_delta);
-					point_delta.x *= -0.03 - (wheel1_speed/WHEEL_SPEED_MAX*0.05);
-					point_delta.y *= -0.03 - (wheel1_speed/WHEEL_SPEED_MAX*0.05);
-					point_delta.z *= -0.03 - (wheel1_speed/WHEEL_SPEED_MAX*0.05);
-					clay1->model->vertices->data[i*3] += (int)point_delta.x;
-					clay1->model->vertices->data[i*3+1] += (int)point_delta.y;
-					clay1->model->vertices->data[i*3+2] += (int)point_delta.z;
-				}
-			} 
-		} else {
-			if (end_timer <= 1.5) {
-				end_timer += 0.01;
-				if (end_timer > 0.5) {
-					clay1->position.z = lerp(-650, -600, end_timer-0.5);
-					clay1->position.x = lerp(-300, -250, end_timer-0.5);
-					clay1->position.y = lerp(-250, -250, end_timer-0.5);
-				}
+			wheel2->rotation.y -= wheel2_speed;
+			clay2->rotation.y -= wheel2_speed;
+			drop_shadow2->position.x = hand2->position.x;
+			drop_shadow2->position.z = hand2->position.z;
+			if (drop_shadow2->position.x < 580) {
+				drop_shadow2->position.y = -900;
 			} else {
-				clay1->rotation.y += 1;
+				drop_shadow2->position.y = -330;
 			}
+
+		} else {
+			end_timer += 0.02;
+			end_sequence(clay1, end_timer, -300, -250);
+			end_sequence(clay2, end_timer, 300, 250);
 		}
 		
 
@@ -311,6 +225,8 @@ int main() {
 		render_entity(drop_shadow1, modelmtx, view);
 		render_entity(clay1, modelmtx, view);
 		render_entity(clay2, modelmtx, view);
+		reference_pot->rotation.y++;
+		//render_entity(reference_pot, modelmtx, view);
 
 		set_sprite_format(orthographic);
 		time_bar->scale.x = (time/max_time)*300;
@@ -320,6 +236,9 @@ int main() {
 		GX_DrawDone();
 
 		readyForCopy = GX_TRUE;
+		if (controller1.home) {
+			exit(0);
+		}
 		VIDEO_WaitVSync();
 	}
 	//free_entity(cube);

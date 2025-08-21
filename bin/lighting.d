@@ -1,6 +1,5 @@
 lighting.o: /home/zachg/CodeSync/ceramic-game/src/lighting.c \
  /home/zachg/CodeSync/ceramic-game/src/lighting.h \
- /opt/devkitpro/libogc/include/ogcsys.h \
  /opt/devkitpro/libogc/include/gccore.h \
  /opt/devkitpro/libogc/include/ogc/dsp.h \
  /opt/devkitpro/libogc/include/gctypes.h \
@@ -55,9 +54,13 @@ lighting.o: /home/zachg/CodeSync/ceramic-game/src/lighting.c \
  /opt/devkitpro/libogc/include/ogc/mutex.h \
  /opt/devkitpro/libogc/include/ogc/system.h \
  /opt/devkitpro/libogc/include/ogc/wiilaunch.h \
- /home/zachg/CodeSync/ceramic-game/src/utils.h
+ /opt/devkitpro/libogc/include/ogcsys.h \
+ /home/zachg/CodeSync/ceramic-game/src/utils.h \
+ /home/zachg/CodeSync/ceramic-game/src/entity.h \
+ /home/zachg/CodeSync/ceramic-game/src/model.h \
+ /home/zachg/CodeSync/ceramic-game/src/sprite.h \
+ /opt/devkitpro/libogc/include/ogc/tpl.h
 /home/zachg/CodeSync/ceramic-game/src/lighting.h:
-/opt/devkitpro/libogc/include/ogcsys.h:
 /opt/devkitpro/libogc/include/gccore.h:
 /opt/devkitpro/libogc/include/ogc/dsp.h:
 /opt/devkitpro/libogc/include/gctypes.h:
@@ -112,4 +115,9 @@ lighting.o: /home/zachg/CodeSync/ceramic-game/src/lighting.c \
 /opt/devkitpro/libogc/include/ogc/mutex.h:
 /opt/devkitpro/libogc/include/ogc/system.h:
 /opt/devkitpro/libogc/include/ogc/wiilaunch.h:
+/opt/devkitpro/libogc/include/ogcsys.h:
 /home/zachg/CodeSync/ceramic-game/src/utils.h:
+/home/zachg/CodeSync/ceramic-game/src/entity.h:
+/home/zachg/CodeSync/ceramic-game/src/model.h:
+/home/zachg/CodeSync/ceramic-game/src/sprite.h:
+/opt/devkitpro/libogc/include/ogc/tpl.h:
